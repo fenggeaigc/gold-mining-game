@@ -600,9 +600,7 @@
                     // 在释放时更新最终的目标角度
                     this.mouseX = e.clientX;
                     this.mouseY = e.clientY;
-                    const dx = this.mouseX - this.minerX;
-                    const dy = this.mouseY - this.minerY;
-                    this.targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    this.updateTargetingLine();
 
                     this.throwHook();
                 });
@@ -618,11 +616,12 @@
             updateTargetingLine() {
                 const dx = this.mouseX - this.minerX;
                 const dy = this.mouseY - this.minerY;
-                // 修正角度计算，确保瞄准线指向正确方向
-                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                // 修正角度计算，确保瞄准线指向正确方向，减去90度偏移
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI - 90;
                 const distance = Math.min(Math.sqrt(dx * dx + dy * dy), 200);
 
-                this.targetAngle = angle;
+                // 保存原始角度（不减90度）用于钩子投掷计算
+                this.targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
                 this.targetingLine.style.transform = `rotate(${angle}deg)`;
                 this.targetingLine.style.height = distance + 'px';
                 this.targetingLine.style.display = 'block';
@@ -671,8 +670,8 @@
                 const maxDistance = (this.power / this.maxPower) * this.maxHookLength;
                 const speed = Math.max(5, this.power / 5); // 力度影响速度
 
-                // 确保钩子按照正确的角度旋转和伸展
-                this.hook.style.transform = `rotate(${this.targetAngle}deg)`;
+                // 确保钩子按照正确的角度旋转和伸展，减去90度偏移以匹配瞄准线
+                this.hook.style.transform = `rotate(${this.targetAngle - 90}deg)`;
                 this.hook.style.transformOrigin = 'top center';
 
                 const throwInterval = setInterval(() => {
