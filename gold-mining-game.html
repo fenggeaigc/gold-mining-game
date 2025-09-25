@@ -3,811 +3,410 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>黄金挖矿大师</title>
+    <title>黄金挖掘游戏</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
-
-        * {
+        body {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
+            background: linear-gradient(to bottom, #87CEEB, #DEB887);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
         }
 
-        body {
-            background: radial-gradient(ellipse at top, #1e3c72 0%, #2a5298 50%, #1a1a2e 100%);
-            font-family: 'Orbitron', monospace;
+        #gameContainer {
+            position: relative;
+            border: 3px solid #8B4513;
+            border-radius: 10px;
             overflow: hidden;
-            height: 100vh;
-            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
         }
 
-        body::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background:
-                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
-            pointer-events: none;
-        }
-
-        .game-container {
-            width: 100vw;
-            height: 100vh;
-            position: relative;
+        #gameCanvas {
+            display: block;
             cursor: crosshair;
-            background:
-                linear-gradient(180deg,
-                    rgba(135, 206, 235, 0.3) 0%,
-                    rgba(139, 69, 19, 0.6) 40%,
-                    rgba(101, 67, 33, 0.8) 70%,
-                    rgba(34, 34, 34, 0.9) 100%);
         }
 
-        .stars {
+        #ui {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 40%;
-            background-image:
-                radial-gradient(2px 2px at 20px 30px, #eee, transparent),
-                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
-                radial-gradient(1px 1px at 90px 40px, #fff, transparent),
-                radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.6), transparent);
-            background-repeat: repeat;
-            background-size: 200px 100px;
-            animation: twinkle 3s ease-in-out infinite alternate;
-        }
-
-        @keyframes twinkle {
-            from { opacity: 0.6; }
-            to { opacity: 1; }
-        }
-
-        .miner {
-            position: absolute;
-            left: 50%;
-            top: 60px;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(145deg, #ff6b35, #ff4500);
-            border-radius: 50%;
-            border: 4px solid #ffd700;
-            box-shadow:
-                0 0 20px rgba(255, 215, 0, 0.6),
-                inset 0 0 10px rgba(255, 255, 255, 0.2);
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            animation: minerBob 2s ease-in-out infinite;
-        }
-
-        @keyframes minerBob {
-            0%, 100% { transform: translateX(-50%) translateY(0px); }
-            50% { transform: translateX(-50%) translateY(-5px); }
-        }
-
-        .hook {
-            position: absolute;
-            left: 50%;
-            top: 140px;
-            width: 4px;
-            background: linear-gradient(to bottom, #c0c0c0, #808080);
-            transform-origin: top center;
-            z-index: 5;
-            box-shadow: 0 0 10px rgba(192, 192, 192, 0.5);
-            border-radius: 2px;
-        }
-
-        .hook-end {
-            position: absolute;
-            bottom: -20px;
-            left: -12px;
-            width: 24px;
-            height: 24px;
-            background: radial-gradient(circle, #ffd700, #ffb347);
-            border-radius: 50%;
-            border: 3px solid #ff8c00;
-            box-shadow:
-                0 0 15px rgba(255, 215, 0, 0.8),
-                inset 0 0 5px rgba(255, 255, 255, 0.3);
-        }
-
-        .hook-end::before {
-            content: '🪝';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 16px;
-        }
-
-        .gold {
-            position: absolute;
-            width: 35px;
-            height: 35px;
-            background: radial-gradient(circle at 30% 30%, #ffd700, #ffb347, #ff8c00);
-            border-radius: 50%;
-            border: 2px solid #ffa500;
-            box-shadow:
-                0 0 20px rgba(255, 215, 0, 0.8),
-                inset 0 0 10px rgba(255, 255, 255, 0.3);
-            cursor: pointer;
-            z-index: 3;
-            animation: goldGlow 2s ease-in-out infinite alternate;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-        }
-
-        @keyframes goldGlow {
-            from { box-shadow: 0 0 15px rgba(255, 215, 0, 0.6), inset 0 0 8px rgba(255, 255, 255, 0.2); }
-            to { box-shadow: 0 0 25px rgba(255, 215, 0, 1), inset 0 0 12px rgba(255, 255, 255, 0.4); }
-        }
-
-        .rock {
-            position: absolute;
-            width: 45px;
-            height: 45px;
-            background: radial-gradient(circle at 30% 30%, #808080, #696969, #2f4f4f);
-            border-radius: 30%;
-            border: 2px solid #556b2f;
-            box-shadow:
-                0 0 10px rgba(128, 128, 128, 0.5),
-                inset 0 0 8px rgba(255, 255, 255, 0.1);
-            cursor: pointer;
-            z-index: 3;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-        }
-
-        .ui-panel {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: linear-gradient(145deg, rgba(0, 0, 0, 0.9), rgba(30, 30, 60, 0.9));
-            border: 2px solid #ffd700;
-            border-radius: 15px;
-            padding: 20px;
-            z-index: 15;
-            box-shadow:
-                0 0 30px rgba(255, 215, 0, 0.3),
-                inset 0 0 15px rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-        }
-
-        .ui-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 12px;
-            color: #fff;
-            font-weight: 700;
-        }
-
-        .ui-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .ui-icon {
-            font-size: 24px;
-            margin-right: 10px;
-            width: 30px;
-            text-align: center;
-        }
-
-        .ui-value {
-            font-size: 18px;
-            color: #ffd700;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-        }
-
-        .power-container {
-            position: absolute;
-            bottom: 60px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 400px;
-            height: 40px;
-            z-index: 15;
-        }
-
-        .power-bar-bg {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(145deg, rgba(0, 0, 0, 0.8), rgba(30, 30, 60, 0.8));
-            border: 3px solid #ffd700;
-            border-radius: 25px;
-            position: relative;
-            box-shadow:
-                0 0 20px rgba(255, 215, 0, 0.3),
-                inset 0 0 10px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(5px);
-        }
-
-        .power-bar-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #00ff00, #ffff00, #ff6600, #ff0000);
-            border-radius: 22px;
-            transition: width 0.1s ease;
-            position: relative;
-            box-shadow:
-                0 0 15px rgba(255, 255, 0, 0.6),
-                inset 0 0 8px rgba(255, 255, 255, 0.3);
-        }
-
-        .power-bar-fill::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            border-radius: 22px;
-            animation: powerShine 1s ease-in-out infinite;
-        }
-
-        @keyframes powerShine {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
-        }
-
-        .power-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: #fff;
-            font-weight: 700;
-            font-size: 14px;
-            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
-            z-index: 1;
-        }
-
-        .game-over {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(145deg, rgba(0, 0, 0, 0.95), rgba(30, 30, 60, 0.95));
-            border: 3px solid #ffd700;
+            top: 10px;
+            left: 10px;
             color: white;
-            padding: 40px;
-            border-radius: 20px;
-            text-align: center;
-            z-index: 25;
-            display: none;
-            box-shadow:
-                0 0 50px rgba(255, 215, 0, 0.5),
-                inset 0 0 20px rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(15px);
-        }
-
-        .game-over h2 {
-            font-size: 36px;
-            margin-bottom: 20px;
-            color: #ffd700;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
-        }
-
-        .restart-btn {
-            background: linear-gradient(145deg, #ffd700, #ffb347);
-            color: #000;
-            border: 2px solid #ff8c00;
-            padding: 15px 30px;
             font-size: 18px;
-            font-weight: 700;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-top: 20px;
-            box-shadow:
-                0 0 20px rgba(255, 215, 0, 0.6),
-                inset 0 0 10px rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .restart-btn:hover {
-            background: linear-gradient(145deg, #ffb347, #ffd700);
-            box-shadow:
-                0 0 30px rgba(255, 215, 0, 0.8),
-                inset 0 0 15px rgba(255, 255, 255, 0.4);
-            transform: scale(1.05);
-        }
-
-        .instructions {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            background: linear-gradient(145deg, rgba(0, 0, 0, 0.8), rgba(30, 30, 60, 0.8));
-            border: 2px solid #ffd700;
-            color: white;
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 14px;
-            box-shadow:
-                0 0 20px rgba(255, 215, 0, 0.3),
-                inset 0 0 10px rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-        }
-
-        .targeting-line {
-            position: absolute;
-            left: 50%;
-            top: 140px;
-            width: 2px;
-            background: rgba(255, 255, 255, 0.6);
-            transform-origin: top center;
-            z-index: 4;
-            display: none;
-            box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
-        }
-
-        .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: #ffd700;
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        @keyframes particleFloat {
-            0% {
-                transform: translateY(0) scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(-100px) scale(0);
-                opacity: 0;
-            }
-        }
-
-        .score-popup {
-            position: absolute;
-            color: #ffd700;
-            font-weight: 700;
-            font-size: 24px;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
-            pointer-events: none;
-            z-index: 12;
-            animation: scorePopup 1s ease-out forwards;
-        }
-
-        @keyframes scorePopup {
-            0% {
-                transform: scale(1) translateY(0);
-                opacity: 1;
-            }
-            100% {
-                transform: scale(1.5) translateY(-50px);
-                opacity: 0;
-            }
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
         }
     </style>
 </head>
 <body>
-    <div class="stars"></div>
-    <div class="game-container" id="gameContainer">
-        <div class="miner" id="miner">⛏️</div>
-        <div class="hook" id="hook">
-            <div class="hook-end" id="hookEnd"></div>
-        </div>
-        <div class="targeting-line" id="targetingLine"></div>
-
-        <div class="ui-panel">
-            <div class="ui-item">
-                <div class="ui-icon">💰</div>
-                <div>得分: <span class="ui-value" id="scoreValue">0</span></div>
-            </div>
-            <div class="ui-item">
-                <div class="ui-icon">⏰</div>
-                <div>时间: <span class="ui-value" id="timeValue">60</span>s</div>
-            </div>
-            <div class="ui-item">
-                <div class="ui-icon">⭐</div>
-                <div>等级: <span class="ui-value" id="levelValue">1</span></div>
-            </div>
-        </div>
-
-        <div class="power-container" id="powerContainer" style="display: none;">
-            <div class="power-bar-bg">
-                <div class="power-bar-fill" id="powerBarFill"></div>
-                <div class="power-text">蓄力中...</div>
-            </div>
-        </div>
-
-        <div class="game-over" id="gameOver">
-            <h2>🏆 游戏结束!</h2>
-            <p style="font-size: 20px; margin: 10px 0;">最终得分: <span id="finalScore">0</span></p>
-            <p style="font-size: 16px; color: #ffd700;">恭喜你，挖矿大师！</p>
-            <button class="restart-btn" onclick="restartGame()">🚀 重新开始</button>
-        </div>
-
-        <div class="instructions">
-            🎯 <strong>操作说明:</strong><br>
-            按住鼠标左键蓄力，瞄准方向释放投掷钩子<br>
-            💰 黄金 = 100分 | 🪨 石头 = 20分
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div id="ui">
+            <div>分数: <span id="score">0</span></div>
+            <div>时间: <span id="time">60</span>s</div>
         </div>
     </div>
 
     <script>
-        class GoldMiningGame {
-            constructor() {
-                this.gameContainer = document.getElementById('gameContainer');
-                this.hook = document.getElementById('hook');
-                this.hookEnd = document.getElementById('hookEnd');
-                this.targetingLine = document.getElementById('targetingLine');
-                this.powerContainer = document.getElementById('powerContainer');
-                this.powerBarFill = document.getElementById('powerBarFill');
-                this.scoreElement = document.getElementById('scoreValue');
-                this.timeElement = document.getElementById('timeValue');
-                this.levelElement = document.getElementById('levelValue');
-                this.gameOverElement = document.getElementById('gameOver');
-                this.finalScoreElement = document.getElementById('finalScore');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
 
-                this.score = 0;
-                this.time = 60;
-                this.level = 1;
-                this.gameActive = true;
-                this.hookMoving = false;
-                this.hookLength = 50;
-                this.maxHookLength = 500;
-                this.items = [];
+        // 游戏状态
+        let gameState = {
+            score: 0,
+            timeLeft: 60,
+            isHookMoving: false,
+            hookRetractSpeed: 3
+        };
 
-                // 新增的力度和方向控制
-                this.isCharging = false;
-                this.power = 0;
-                this.maxPower = 100;
-                this.chargeStartTime = 0;
-                this.targetAngle = 0;
-                this.mouseX = 0;
-                this.mouseY = 0;
-                this.minerX = window.innerWidth / 2;
-                this.minerY = 140;
+        // 挖掘者
+        const miner = {
+            x: canvas.width / 2,
+            y: 80,
+            width: 60,
+            height: 40
+        };
 
-                this.init();
+        // 钩子
+        const hook = {
+            x: miner.x,
+            y: miner.y + miner.height,
+            targetX: miner.x,
+            targetY: miner.y + miner.height,
+            speed: 5,
+            length: 0,
+            angle: Math.PI / 2,
+            isMoving: false,
+            isRetracting: false,
+            caughtItem: null
+        };
+
+        // 鼠标位置
+        let mousePos = { x: 0, y: 0 };
+        let isMouseDown = false;
+
+        // 金块和物品
+        const items = [];
+
+        // 初始化物品
+        function initItems() {
+            // 创建金块
+            for (let i = 0; i < 8; i++) {
+                items.push({
+                    x: Math.random() * (canvas.width - 50) + 25,
+                    y: Math.random() * (canvas.height - 200) + 200,
+                    width: 30 + Math.random() * 20,
+                    height: 20 + Math.random() * 15,
+                    type: 'gold',
+                    value: 50 + Math.floor(Math.random() * 100),
+                    color: '#FFD700'
+                });
             }
 
-            init() {
-                this.createItems();
-                this.startGame();
-                this.addEventListeners();
-                this.createParticles();
+            // 创建钻石
+            for (let i = 0; i < 3; i++) {
+                items.push({
+                    x: Math.random() * (canvas.width - 40) + 20,
+                    y: Math.random() * (canvas.height - 200) + 200,
+                    width: 25,
+                    height: 25,
+                    type: 'diamond',
+                    value: 200,
+                    color: '#40E0D0'
+                });
             }
 
-            createParticles() {
-                setInterval(() => {
-                    if (Math.random() < 0.3) {
-                        this.createParticle();
-                    }
-                }, 500);
+            // 创建石头
+            for (let i = 0; i < 5; i++) {
+                items.push({
+                    x: Math.random() * (canvas.width - 60) + 30,
+                    y: Math.random() * (canvas.height - 200) + 200,
+                    width: 40 + Math.random() * 20,
+                    height: 35 + Math.random() * 15,
+                    type: 'rock',
+                    value: 10,
+                    color: '#808080'
+                });
             }
+        }
 
-            createParticle() {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * window.innerWidth + 'px';
-                particle.style.top = Math.random() * window.innerHeight + 'px';
-                particle.style.animation = 'particleFloat 3s ease-out forwards';
+        // 鼠标事件处理
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mousePos.x = e.clientX - rect.left;
+            mousePos.y = e.clientY - rect.top;
+        });
 
-                this.gameContainer.appendChild(particle);
-
-                setTimeout(() => {
-                    particle.remove();
-                }, 3000);
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button === 0) { // 左键
+                isMouseDown = true;
             }
+        });
 
-            createItems() {
-                // 清除现有物品
-                this.items.forEach(item => item.element.remove());
-                this.items = [];
-
-                // 创建黄金 - 避开底部力度条区域
-                for (let i = 0; i < 10 + this.level * 2; i++) {
-                    this.createItem('gold', 100);
-                }
-
-                // 创建石头
-                for (let i = 0; i < 6 + this.level; i++) {
-                    this.createItem('rock', 20);
-                }
+        canvas.addEventListener('mouseup', (e) => {
+            if (e.button === 0 && isMouseDown && !hook.isMoving) { // 左键释放且钩子未在移动
+                launchHook();
+                isMouseDown = false;
             }
+        });
 
-            createItem(type, value) {
-                const item = document.createElement('div');
-                item.className = type;
+        // 发射钩子
+        function launchHook() {
+            if (hook.isMoving) return;
 
-                // 确保物品不会生成在力度条区域（底部120px）
-                const x = Math.random() * (window.innerWidth - 100) + 50;
-                const y = Math.random() * (window.innerHeight - 350) + 250;
+            const dx = mousePos.x - miner.x;
+            const dy = mousePos.y - (miner.y + miner.height);
+            const distance = Math.sqrt(dx * dx + dy * dy);
 
-                item.style.left = x + 'px';
-                item.style.top = y + 'px';
+            hook.angle = Math.atan2(dy, dx);
+            hook.targetX = miner.x + (dx / distance) * Math.min(distance, 400);
+            hook.targetY = miner.y + miner.height + (dy / distance) * Math.min(distance, 400);
+            hook.isMoving = true;
+            hook.isRetracting = false;
+            hook.caughtItem = null;
+        }
 
-                if (type === 'gold') {
-                    item.textContent = '💎';
+        // 更新钩子位置
+        function updateHook() {
+            if (!hook.isMoving) return;
+
+            if (!hook.isRetracting) {
+                // 钩子向目标移动
+                const dx = hook.targetX - hook.x;
+                const dy = hook.targetY - hook.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < hook.speed) {
+                    hook.x = hook.targetX;
+                    hook.y = hook.targetY;
+                    hook.isRetracting = true;
                 } else {
-                    item.textContent = '🪨';
+                    hook.x += (dx / distance) * hook.speed;
+                    hook.y += (dy / distance) * hook.speed;
                 }
 
-                this.gameContainer.appendChild(item);
+                // 检查碰撞
+                checkHookCollision();
 
-                this.items.push({
-                    element: item,
-                    type: type,
-                    value: value,
-                    x: x,
-                    y: y,
-                    width: type === 'gold' ? 35 : 45,
-                    height: type === 'gold' ? 35 : 45
-                });
-            }
-
-            startGame() {
-                this.startTimer();
-            }
-
-            startTimer() {
-                const timer = setInterval(() => {
-                    this.time--;
-                    this.timeElement.textContent = this.time;
-
-                    if (this.time <= 0) {
-                        clearInterval(timer);
-                        this.endGame();
-                    }
-                }, 1000);
-            }
-
-            addEventListeners() {
-                // 鼠标移动事件 - 显示瞄准线
-                this.gameContainer.addEventListener('mousemove', (e) => {
-                    if (!this.gameActive || this.hookMoving) return;
-
-                    this.mouseX = e.clientX;
-                    this.mouseY = e.clientY;
-                    this.updateTargetingLine();
-                });
-
-                // 鼠标按下 - 开始蓄力
-                this.gameContainer.addEventListener('mousedown', (e) => {
-                    if (!this.gameActive || this.hookMoving || e.button !== 0) return;
-
-                    // 记录蓄力开始时的鼠标位置
-                    this.mouseX = e.clientX;
-                    this.mouseY = e.clientY;
-                    this.updateTargetingLine();
-                    this.startCharging();
-                });
-
-                // 鼠标释放 - 发射钩子
-                this.gameContainer.addEventListener('mouseup', (e) => {
-                    if (!this.gameActive || !this.isCharging || e.button !== 0) return;
-
-                    // 在释放时更新最终的目标角度
-                    this.mouseX = e.clientX;
-                    this.mouseY = e.clientY;
-                    this.updateTargetingLine();
-
-                    this.throwHook();
-                });
-
-                // 鼠标离开 - 停止蓄力
-                this.gameContainer.addEventListener('mouseleave', () => {
-                    if (this.isCharging) {
-                        this.stopCharging();
-                    }
-                });
-            }
-
-            updateTargetingLine() {
-                const dx = this.mouseX - this.minerX;
-                const dy = this.mouseY - this.minerY;
-                // 修正角度计算，确保瞄准线指向正确方向，减去90度偏移
-                const angle = Math.atan2(dy, dx) * 180 / Math.PI - 90;
-                const distance = Math.min(Math.sqrt(dx * dx + dy * dy), 200);
-
-                // 保存原始角度（不减90度）用于钩子投掷计算
-                this.targetAngle = Math.atan2(dy, dx) * 180 / Math.PI;
-                this.targetingLine.style.transform = `rotate(${angle}deg)`;
-                this.targetingLine.style.height = distance + 'px';
-                this.targetingLine.style.display = 'block';
-            }
-
-            startCharging() {
-                this.isCharging = true;
-                this.chargeStartTime = Date.now();
-                this.power = 0;
-                this.powerContainer.style.display = 'block';
-
-                this.chargeInterval = setInterval(() => {
-                    this.updatePower();
-                }, 50);
-            }
-
-            updatePower() {
-                if (!this.isCharging) return;
-
-                const chargeTime = Date.now() - this.chargeStartTime;
-                this.power = Math.min((chargeTime / 20), this.maxPower); // 2秒达到最大力度
-
-                const powerPercent = (this.power / this.maxPower) * 100;
-                this.powerBarFill.style.width = powerPercent + '%';
-            }
-
-            stopCharging() {
-                this.isCharging = false;
-                this.powerContainer.style.display = 'none';
-                this.power = 0;
-                this.powerBarFill.style.width = '0%';
-
-                if (this.chargeInterval) {
-                    clearInterval(this.chargeInterval);
+                // 如果到达边界，开始收回
+                if (hook.x <= 0 || hook.x >= canvas.width || hook.y >= canvas.height) {
+                    hook.isRetracting = true;
                 }
-            }
+            } else {
+                // 钩子收回
+                const dx = miner.x - hook.x;
+                const dy = (miner.y + miner.height) - hook.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
 
-            throwHook() {
-                if (!this.isCharging) return;
+                let retractSpeed = hook.caughtItem ? gameState.hookRetractSpeed * 0.5 : gameState.hookRetractSpeed;
 
-                this.stopCharging();
-                this.hookMoving = true;
-                this.targetingLine.style.display = 'none';
+                if (distance < retractSpeed) {
+                    hook.x = miner.x;
+                    hook.y = miner.y + miner.height;
+                    hook.isMoving = false;
+                    hook.isRetracting = false;
 
-                // 根据力度计算最大距离
-                const maxDistance = (this.power / this.maxPower) * this.maxHookLength;
-                const speed = Math.max(5, this.power / 5); // 力度影响速度
-
-                // 确保钩子按照正确的角度旋转和伸展，减去90度偏移以匹配瞄准线
-                this.hook.style.transform = `rotate(${this.targetAngle - 90}deg)`;
-                this.hook.style.transformOrigin = 'top center';
-
-                const throwInterval = setInterval(() => {
-                    this.hookLength += speed;
-                    this.hook.style.height = this.hookLength + 'px';
-
-                    // 检查碰撞
-                    const collision = this.checkCollision();
-                    if (collision || this.hookLength >= maxDistance) {
-                        clearInterval(throwInterval);
-                        this.pullBackHook(collision);
-                    }
-                }, 20);
-            }
-
-            checkCollision() {
-                const hookPos = this.getHookEndPosition();
-
-                for (let item of this.items) {
-                    const itemRect = {
-                        x: item.x,
-                        y: item.y,
-                        width: item.width,
-                        height: item.height
-                    };
-
-                    if (hookPos.x >= itemRect.x &&
-                        hookPos.x <= itemRect.x + itemRect.width &&
-                        hookPos.y >= itemRect.y &&
-                        hookPos.y <= itemRect.y + itemRect.height) {
-                        return item;
-                    }
-                }
-                return null;
-            }
-
-            getHookEndPosition() {
-                const angle = this.targetAngle * Math.PI / 180;
-                const x = this.minerX + Math.cos(angle) * this.hookLength;
-                const y = this.minerY + Math.sin(angle) * this.hookLength;
-                return { x, y };
-            }
-
-            pullBackHook(caughtItem) {
-                if (caughtItem) {
-                    // 在钩子碰撞的实际位置显示得分动画
-                    const hookPos = this.getHookEndPosition();
-                    this.showScorePopup('+' + caughtItem.value, hookPos.x, hookPos.y);
-
-                    // 附着物品到钩子
-                    caughtItem.element.style.position = 'absolute';
-                    this.score += caughtItem.value;
-                    this.scoreElement.textContent = this.score;
-
-                    // 检查升级
-                    if (this.score >= this.level * 300) {
-                        this.level++;
-                        this.levelElement.textContent = this.level;
-                        this.time += 20; // 升级奖励时间
-                        this.showScorePopup('🎉 升级！', window.innerWidth / 2, window.innerHeight / 2);
-                    }
-                }
-
-                const pullSpeed = caughtItem ? 8 : 12; // 有物品时拉回速度慢一些
-                const pullInterval = setInterval(() => {
-                    this.hookLength -= pullSpeed;
-                    this.hook.style.height = this.hookLength + 'px';
-
-                    if (caughtItem) {
-                        const hookPos = this.getHookEndPosition();
-                        caughtItem.element.style.left = hookPos.x - caughtItem.width/2 + 'px';
-                        caughtItem.element.style.top = hookPos.y - caughtItem.height/2 + 'px';
-                    }
-
-                    if (this.hookLength <= 50) {
-                        clearInterval(pullInterval);
-
-                        if (caughtItem) {
-                            caughtItem.element.remove();
-                            this.items = this.items.filter(item => item !== caughtItem);
+                    // 如果抓到物品，加分并移除物品
+                    if (hook.caughtItem) {
+                        gameState.score += hook.caughtItem.value;
+                        const itemIndex = items.indexOf(hook.caughtItem);
+                        if (itemIndex > -1) {
+                            items.splice(itemIndex, 1);
                         }
-
-                        this.hookMoving = false;
-                        this.hookLength = 50;
-                        this.hook.style.height = this.hookLength + 'px';
-                        this.hook.style.transform = 'rotate(0deg)';
-
-                        // 如果所有物品都被收集，创建新的
-                        if (this.items.length === 0) {
-                            this.createItems();
-                        }
+                        hook.caughtItem = null;
                     }
-                }, 30);
+                } else {
+                    hook.x += (dx / distance) * retractSpeed;
+                    hook.y += (dy / distance) * retractSpeed;
+
+                    // 如果抓到物品，物品跟随钩子
+                    if (hook.caughtItem) {
+                        hook.caughtItem.x = hook.x - hook.caughtItem.width / 2;
+                        hook.caughtItem.y = hook.y;
+                    }
+                }
             }
 
-            showScorePopup(text, x, y) {
-                const popup = document.createElement('div');
-                popup.className = 'score-popup';
-                popup.textContent = text;
-                popup.style.left = x + 'px';
-                popup.style.top = y + 'px';
-                popup.style.zIndex = '20';
+            hook.length = Math.sqrt((hook.x - miner.x) ** 2 + (hook.y - (miner.y + miner.height)) ** 2);
+        }
 
-                this.gameContainer.appendChild(popup);
+        // 检查钩子碰撞
+        function checkHookCollision() {
+            if (hook.caughtItem) return; // 已经抓到物品
 
-                setTimeout(() => {
-                    popup.remove();
-                }, 1000);
-            }
-
-            endGame() {
-                this.gameActive = false;
-                this.finalScoreElement.textContent = this.score;
-                this.gameOverElement.style.display = 'block';
-                this.targetingLine.style.display = 'none';
-                this.powerContainer.style.display = 'none';
+            for (let item of items) {
+                if (hook.x >= item.x && hook.x <= item.x + item.width &&
+                    hook.y >= item.y && hook.y <= item.y + item.height) {
+                    hook.caughtItem = item;
+                    hook.isRetracting = true;
+                    break;
+                }
             }
         }
 
-        let game;
-
-        function startGame() {
-            game = new GoldMiningGame();
+        // 绘制瞄准线
+        function drawAimLine() {
+            if (isMouseDown && !hook.isMoving) {
+                ctx.setLineDash([5, 5]);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(miner.x, miner.y + miner.height);
+                ctx.lineTo(mousePos.x, mousePos.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
         }
 
-        function restartGame() {
-            document.getElementById('gameOver').style.display = 'none';
-            // 清除所有物品
-            document.querySelectorAll('.gold, .rock').forEach(item => item.remove());
-            // 清除所有特效元素
-            document.querySelectorAll('.particle, .score-popup').forEach(item => item.remove());
-            startGame();
+        // 绘制挖掘者
+        function drawMiner() {
+            // 身体
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(miner.x - miner.width/2, miner.y, miner.width, miner.height);
+
+            // 头部
+            ctx.fillStyle = '#FFDBAC';
+            ctx.beginPath();
+            ctx.arc(miner.x, miner.y + 15, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 帽子
+            ctx.fillStyle = '#FF4500';
+            ctx.fillRect(miner.x - 20, miner.y, 40, 10);
+        }
+
+        // 绘制钩子和绳子
+        function drawHook() {
+            // 绳子
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(miner.x, miner.y + miner.height);
+            ctx.lineTo(hook.x, hook.y);
+            ctx.stroke();
+
+            // 钩子
+            ctx.fillStyle = '#C0C0C0';
+            ctx.beginPath();
+            ctx.arc(hook.x, hook.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#696969';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // 绘制物品
+        function drawItems() {
+            for (let item of items) {
+                ctx.fillStyle = item.color;
+
+                if (item.type === 'diamond') {
+                    // 绘制钻石形状
+                    ctx.beginPath();
+                    ctx.moveTo(item.x + item.width/2, item.y);
+                    ctx.lineTo(item.x + item.width, item.y + item.height/2);
+                    ctx.lineTo(item.x + item.width/2, item.y + item.height);
+                    ctx.lineTo(item.x, item.y + item.height/2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#008B8B';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else {
+                    // 绘制矩形物品
+                    ctx.fillRect(item.x, item.y, item.width, item.height);
+
+                    if (item.type === 'gold') {
+                        ctx.strokeStyle = '#DAA520';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(item.x, item.y, item.width, item.height);
+                    }
+                }
+            }
+        }
+
+        // 绘制背景
+        function drawBackground() {
+            // 天空
+            const gradient = ctx.createLinearGradient(0, 0, 0, 150);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#98D4F0');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, 150);
+
+            // 地面
+            const groundGradient = ctx.createLinearGradient(0, 150, 0, canvas.height);
+            groundGradient.addColorStop(0, '#DEB887');
+            groundGradient.addColorStop(1, '#8B7355');
+            ctx.fillStyle = groundGradient;
+            ctx.fillRect(0, 150, canvas.width, canvas.height - 150);
+        }
+
+        // 更新UI
+        function updateUI() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('time').textContent = gameState.timeLeft;
+        }
+
+        // 游戏主循环
+        function gameLoop() {
+            // 清除画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 绘制游戏元素
+            drawBackground();
+            drawItems();
+            drawMiner();
+            drawHook();
+            drawAimLine();
+
+            // 更新钩子
+            updateHook();
+
+            // 更新UI
+            updateUI();
+
+            // 检查游戏结束
+            if (gameState.timeLeft <= 0 || items.length === 0) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = 'white';
+                ctx.font = '48px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('游戏结束!', canvas.width/2, canvas.height/2 - 50);
+
+                ctx.font = '32px Arial';
+                ctx.fillText('最终分数: ' + gameState.score, canvas.width/2, canvas.height/2 + 20);
+
+                return;
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 游戏计时器
+        function startTimer() {
+            setInterval(() => {
+                if (gameState.timeLeft > 0) {
+                    gameState.timeLeft--;
+                }
+            }, 1000);
+        }
+
+        // 初始化游戏
+        function initGame() {
+            initItems();
+            startTimer();
+            gameLoop();
         }
 
         // 启动游戏
-        window.addEventListener('load', startGame);
+        initGame();
     </script>
 </body>
 </html>
